@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Full Body A/B</title>
+<meta name="theme-color" content="#1D4FD7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Full Body">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<style>
+/* Offline version: no external fonts or scripts. System fonts are used. */
+:root{
+  --bg:#E8ECEF; --surface:#F6F8F9; --ink:#12202B; --muted:#546677; --line:#C5CED6;
+  --a:#1D4FD7; --a-soft:#DCE5FB; --b:#B93C09; --b-soft:#F5DDD0; --on-accent:#FFFFFF;
+  --f-display:"Arial Narrow","Helvetica Neue",system-ui,-apple-system,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E161E; --surface:#16212B; --ink:#E6ECF0; --muted:#92A3B2; --line:#2A3946;
+    --a:#7BA6FF; --a-soft:#1B2B4D; --b:#FF9C66; --b-soft:#46281A; --on-accent:#0B1118; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.4 var(--f-body); -webkit-text-size-adjust:100%;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent,var(--a)); outline-offset:2px}
+
+.app{
+  max-width:640px; margin:0 auto; padding-bottom:160px;
+  --accent:var(--a); --accent-soft:var(--a-soft);
+}
+.app[data-day="b"]{--accent:var(--b); --accent-soft:var(--b-soft)}
+
+.top{position:sticky; top:0; z-index:5; background:var(--bg); padding-block:12px 10px}
+.top-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px}
+h1{margin:0; font:700 22px/1 var(--f-display); letter-spacing:.08em; text-transform:uppercase}
+.count{font:500 13px var(--f-mono); color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.count b{color:var(--ink); font-weight:600}
+.tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.tab{
+  display:flex; align-items:baseline; gap:10px; min-height:50px; padding:6px 14px;
+  background:var(--surface); border:1.5px solid var(--line); border-radius:6px; text-align:left; cursor:pointer;
+}
+.tab .l{font:700 26px/1 var(--f-display)}
+.tab small{font-size:12px; color:var(--muted); line-height:1.2}
+#tab-a .l{color:var(--a)} #tab-b .l{color:var(--b)}
+.tab[aria-selected="true"]{color:var(--on-accent)}
+.tab[aria-selected="true"] small, .tab[aria-selected="true"] .l{color:var(--on-accent)}
+#tab-a[aria-selected="true"]{background:var(--a); border-color:var(--a)}
+#tab-b[aria-selected="true"]{background:var(--b); border-color:var(--b)}
+
+.daymeta{margin:4px 0 12px; font-size:13px; color:var(--muted)}
+
+.list{border-top:1px solid var(--line)}
+.list > *{border-bottom:1px solid var(--line)}
+.ex{padding:16px 0}
+.ex-head{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px 10px; align-items:start}
+.idx{font:600 15px/1.5 var(--f-mono); color:var(--accent)}
+.ex.done .idx::after{content:" ✓"}
+h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
+.scheme{margin:4px 0 0; font-size:14px; color:var(--muted)}
+.load{text-align:right; white-space:nowrap}
+.num{font:600 34px/1 var(--f-mono); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.num.txt{font:500 13px/1.3 var(--f-body); letter-spacing:0; display:block; max-width:84px; white-space:normal}
+.unit{margin-left:3px; font:500 13px var(--f-mono); color:var(--muted)}
+.notes{margin:8px 0 0 40px; display:grid; gap:2px; font-size:13px; color:var(--muted)}
+.notes b{color:var(--ink); font-weight:600; font-size:11px; letter-spacing:.07em; text-transform:uppercase; margin-right:6px}
+.sets{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0 40px}
+.set{
+  width:52px; height:52px; padding:0; border-radius:50%;
+  background:transparent; border:2px solid var(--muted);
+  font:600 19px var(--f-mono); cursor:pointer;
+  display:grid; place-items:center;
+}
+.set[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+
+.superset{padding:14px 0 4px}
+.ss-label{margin:0 0 4px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent)}
+.ss-body{border-left:3px solid var(--accent); padding-left:12px}
+.ss-body .ex{padding:12px 0}
+.ss-body .ex + .ex{border-top:1px dashed var(--line)}
+.ss-body .ex-head{grid-template-columns:28px minmax(0,1fr) auto}
+.ss-body .notes{margin-left:38px}
+.ss-body .sets{margin-left:38px}
+
+.rules{padding:22px 0 8px}
+.rules h3{margin:0 0 10px; font:700 17px/1.2 var(--f-display); letter-spacing:.06em; text-transform:uppercase}
+.rules ul{margin:0; padding-left:18px; display:grid; gap:8px; max-width:65ch; font-size:15px}
+.rules .fine{margin:12px 0 0; font-size:13px; color:var(--muted); max-width:65ch}
+.reset{
+  margin-top:18px; min-height:44px; padding:0 16px; background:transparent;
+  border:1.5px solid var(--line); border-radius:6px; font-size:15px; font-weight:500; cursor:pointer;
+}
+
+.rest{
+  position:fixed; left:0; right:0; bottom:0; z-index:6;
+  background:var(--surface); border-top:1px solid var(--line);
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.rest.done{background:var(--accent-soft)}
+.rest-track{height:4px; margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 10px; background:var(--line)}
+.rest-fill{height:100%; background:var(--accent); transform-origin:left center; transform:scaleX(0)}
+.rest-inner{
+  max-width:640px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center; gap:4px 12px;
+}
+.rest-next{grid-column:1 / -1; margin:0; font:600 16px/1.25 var(--f-body); text-wrap:balance}
+.rest-sub{margin:0; min-width:0; font-size:13px; line-height:1.3; color:var(--muted)}
+.rest-time{font:600 30px/1 var(--f-mono); font-variant-numeric:tabular-nums}
+.rest.done .rest-time{color:var(--accent)}
+.rest button{
+  min-height:44px; padding:0 14px; background:transparent; border:1.5px solid var(--line);
+  border-radius:6px; font-size:15px; font-weight:500; cursor:pointer;
+}
+@media (prefers-reduced-motion: no-preference){
+  .set{transition:background-color .12s, border-color .12s}
+  .rest-fill{transition:transform .25s linear}
+}
+@media (max-width:360px){
+  .num{font-size:30px}
+  .sets{gap:8px}
+  .set{width:48px; height:48px}
+}
+</style></head><body>
+
+<div class="app" id="app" data-day="a">
+  <header class="top">
+    <div class="top-row">
+      <h1>Full body</h1>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tabs" role="tablist" aria-label="День тренировки">
+      <button class="tab" id="tab-a" role="tab" data-day="a" aria-selected="true"><span class="l">A</span><small>присед · жим</small></button>
+      <button class="tab" id="tab-b" role="tab" data-day="b" aria-selected="false"><span class="l">B</span><small>тяга · жим</small></button>
+    </div>
+  </header>
+
+  <p class="daymeta" id="daymeta"></p>
+  <main class="list" id="list"></main>
+
+  <section class="rules">
+    <h3>Как прогрессировать</h3>
+    <ul>
+      <li>Держите вес, пока не выполните верхнюю границу повторений во всех подходах. Потом +2,5 кг в жимах и тягах, +5 кг в приседе и румынской тяге.</li>
+      <li>В приседе, жиме и румынской тяге оставляйте запас 1–2 повторения. Отказ допустим только в последнем подходе изолирующих движений.</li>
+      <li>Каждую 5–6-ю неделю: веса −10% и на один подход меньше.</li>
+      <li>Планки: освоили верхнюю границу времени — добавьте вес (блин на спину), а не длительность.</li>
+      <li>Расписание: пн / ср / пт. Неделя 1: A–B–A, неделя 2: B–A–B. Тренировка занимает около часа — не затягивайте паузы сверх таймера.</li>
+      <li>Вес гантелей указан на одну гантель.</li>
+    </ul>
+    <p class="fine">Блины посчитаны для грифа 20 кг. Если гриф другой, пересчитайте.</p>
+    <button class="reset" id="reset" type="button">Сбросить все отметки</button>
+  </section>
+
+  <div class="rest" id="rest" hidden aria-live="polite">
+    <div class="rest-track"><div class="rest-fill" id="fill"></div></div>
+    <div class="rest-inner">
+      <p class="rest-next" id="restLabel">Отдых</p>
+      <p class="rest-sub" id="restSub"></p>
+      <span class="rest-time" id="restTime">0:00</span>
+      <button type="button" id="skip">Пропустить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DAYS = {
+    a: {
+      meta: '8 упражнений · 22 подхода · ≈ 65 мин',
+      items: [
+        {ex:{id:'a0', idx:'Р', name:'Казачий присед, разминка', sets:2, scheme:'2 × 5 на сторону', wText:'вес тела', rest:30, restText:'пауза 30 сек',
+             note:'держитесь за стойку; пятка рабочей ноги на полу, вторая нога прямая; глубина по комфорту'}},
+        {ex:{id:'a1', idx:'1', name:'Присед со штангой', sets:4, scheme:'4 × 5', w:'90', rest:180, restText:'отдых 3 мин',
+             plates:'25 + 10', warm:'40×8 → 60×4 → 80×2'}},
+        {group:'Суперсет · 2а, пауза 30 сек, 2б, затем отдых 2 мин', items:[
+          {id:'a2a', idx:'2а', name:'Жим штанги лёжа', sets:3, scheme:'3 × 8', w:'82,5', rest:30, restText:'пауза 30 сек',
+           plates:'25 + 5 + 1,25', warm:'2–3 подхода с нарастающим весом'},
+          {id:'a2b', idx:'2б', name:'Тяга блока горизонтальная одной рукой', sets:3, scheme:'3 × 10–12 на руку', w:'19', rest:120, restText:'отдых 2 мин'}
+        ]},
+        {ex:{id:'a3', idx:'3', name:'Жим гантелей сидя или стоя', sets:2, scheme:'2 × 8–10', w:'16', rest:90, restText:'отдых 90 сек',
+             note:'вес одной гантели'}},
+        {ex:{id:'a4', idx:'4', name:'Тяга верхнего блока обратным хватом', sets:3, scheme:'3 × 8–10', w:'60', rest:90, restText:'отдых 90 сек'}},
+        {ex:{id:'a5', idx:'5', name:'Гиперэкстензия', sets:3, scheme:'3 × 12–15', wText:'вес тела', rest:90, restText:'отдых 90 сек'}},
+        {ex:{id:'a7', idx:'6', name:'Планка', sets:2, scheme:'2 × 45–60 сек', wText:'вес тела', rest:60, restText:'отдых 60 сек'}}
+      ]
+    },
+    b: {
+      meta: '8 упражнений · 23 подхода · ≈ 65–70 мин',
+      items: [
+        {ex:{id:'b1', idx:'1', name:'Румынская тяга', sets:4, scheme:'4 × 6–8', w:'60', rest:150, restText:'отдых 2–3 мин',
+             plates:'20', note:'если устают руки, возьмите лямки или разный хват', warm:'1–2 лёгких подхода'}},
+        {ex:{id:'b2', idx:'2', name:'Жим штанги лёжа, тяжёлый', sets:4, scheme:'4 × 5', w:'90', rest:180, restText:'отдых 3 мин',
+             plates:'25 + 10', warm:'2–3 подхода с нарастающим весом'}},
+        {ex:{id:'b0', idx:'Р', name:'Казачий присед, разминка', sets:2, scheme:'2 × 5 на сторону', wText:'вес тела', rest:30, restText:'пауза 30 сек',
+             note:'держитесь за стойку; пятка рабочей ноги на полу, вторая нога прямая; глубина по комфорту'}},
+        {group:'Суперсет · 3а, пауза 30 сек, 3б, затем отдых 2 мин', items:[
+          {id:'b3a', idx:'3а', name:'Присед со штангой, объёмный', sets:3, scheme:'3 × 8', w:'82,5', rest:30, restText:'пауза 30 сек',
+           plates:'25 + 5 + 1,25'},
+          {id:'b3b', idx:'3б', name:'Тяга верхнего блока обратным хватом', sets:3, scheme:'3 × 8', w:'60', rest:120, restText:'отдых 2 мин'}
+        ]},
+        {ex:{id:'b4', idx:'4', name:'Тяга блока горизонтальная одной рукой', sets:3, scheme:'3 × 8 на руку', w:'21', rest:90, restText:'отдых 90 сек'}},
+        {ex:{id:'b5', idx:'5', name:'Жим гантелей сидя или стоя', sets:2, scheme:'2 × 8–10', w:'14', rest:90, restText:'отдых 90 сек',
+             note:'вес одной гантели'}},
+        {ex:{id:'b6', idx:'6', name:'Боковая планка', sets:2, scheme:'2 × 30–45 сек на сторону', wText:'вес тела', rest:60, restText:'отдых 60 сек'}}
+      ]
+    }
+  };
+
+  var EX = {};
+  Object.keys(DAYS).forEach(function(d){
+    DAYS[d].total = 0;
+    DAYS[d].items.forEach(function(it){
+      (it.group ? it.items : [it.ex]).forEach(function(e){ EX[e.id] = e; DAYS[d].total += e.sets; });
+    });
+  });
+
+  var SEQ = {};
+  Object.keys(DAYS).forEach(function(d){
+    var seq = [];
+    DAYS[d].items.forEach(function(it){
+      if (it.group) {
+        var rounds = it.items[0].sets;
+        for (var r = 0; r < rounds; r++) it.items.forEach(function(e){ seq.push({id:e.id, i:r}); });
+      } else {
+        for (var s = 0; s < it.ex.sets; s++) seq.push({id:it.ex.id, i:s});
+      }
+    });
+    SEQ[d] = seq;
+  });
+
+  var KEY = 'fullbody-ab-v5';
+  var state = {done:{}};
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var p = JSON.parse(raw); if (p && p.done) state = p; }
+  } catch (e) {}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var app = document.getElementById('app');
+  var list = document.getElementById('list');
+  var count = document.getElementById('count');
+  var daymeta = document.getElementById('daymeta');
+  var tabs = document.querySelectorAll('.tab');
+  var day = null;
+
+  function exHTML(e){
+    var sets = '';
+    for (var i = 0; i < e.sets; i++) {
+      var on = !!state.done[e.id + '-' + i];
+      sets += '<button class="set" type="button" data-ex="' + e.id + '" data-i="' + i + '" aria-pressed="' + on +
+              '" aria-label="Подход ' + (i + 1) + ' из ' + e.sets + ', ' + e.name + '">' + (i + 1) + '</button>';
+    }
+    var load = e.w
+      ? '<span class="num">' + e.w + '</span><span class="unit">кг</span>'
+      : '<span class="num txt">' + e.wText + '</span>';
+    var notes = '';
+    if (e.plates) notes += '<span><b>На сторону</b>' + e.plates + ' кг</span>';
+    if (e.note) notes += '<span><b>Примечание</b>' + e.note + '</span>';
+    if (e.warm) notes += '<span><b>Разминка</b>' + e.warm + '</span>';
+    return '<section class="ex" data-id="' + e.id + '">' +
+      '<div class="ex-head"><span class="idx">' + e.idx + '</span>' +
+      '<div><h2>' + e.name + '</h2>' +
+      '<p class="scheme">' + e.scheme + ' · ' + e.restText + '</p></div>' +
+      '<div class="load">' + load + '</div></div>' +
+      (notes ? '<div class="notes">' + notes + '</div>' : '') +
+      '<div class="sets">' + sets + '</div></section>';
+  }
+
+  function render(){
+    var html = '';
+    DAYS[day].items.forEach(function(it){
+      if (it.group) {
+        html += '<div class="superset"><p class="ss-label">' + it.group + '</p><div class="ss-body">' +
+                it.items.map(exHTML).join('') + '</div></div>';
+      } else {
+        html += exHTML(it.ex);
+      }
+    });
+    list.innerHTML = html;
+    daymeta.textContent = DAYS[day].meta;
+    refresh();
+  }
+
+  function refresh(){
+    var total = DAYS[day].total, done = 0;
+    list.querySelectorAll('.ex').forEach(function(sec){
+      var all = sec.querySelectorAll('.set'), n = 0;
+      all.forEach(function(b){ if (b.getAttribute('aria-pressed') === 'true') n++; });
+      done += n;
+      sec.classList.toggle('done', n === all.length);
+    });
+    count.innerHTML = 'подходов <b>' + done + '</b> / ' + total;
+    return {done: done, total: total};
+  }
+
+  function setDay(d, force){
+    if (d === day && !force) return;
+    day = d;
+    app.setAttribute('data-day', d);
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', String(t.getAttribute('data-day') === d)); });
+    stopRest();
+    render();
+  }
+
+  var rest = document.getElementById('rest');
+  var fill = document.getElementById('fill');
+  var restTime = document.getElementById('restTime');
+  var restLabel = document.getElementById('restLabel');
+  var restSub = document.getElementById('restSub');
+  var skip = document.getElementById('skip');
+  var timer = null, endAt = 0, total = 0, ac = null;
+
+  function fmt(s){ var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function beep(){
+    try {
+      if (!ac) return;
+      [0, 0.22].forEach(function(d){
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = 880; g.gain.value = 0.15;
+        o.connect(g); g.connect(ac.destination);
+        o.start(ac.currentTime + d); o.stop(ac.currentTime + d + 0.12);
+      });
+    } catch (e) {}
+  }
+  function tick(){
+    var left = Math.max(0, endAt - Date.now());
+    restTime.textContent = fmt(Math.ceil(left / 1000));
+    fill.style.transform = 'scaleX(' + (1 - left / total) + ')';
+    if (left === 0) {
+      clearInterval(timer); timer = null;
+      rest.classList.add('done');
+      restSub.textContent = 'Отдых закончен · ' + restSub.textContent;
+      skip.textContent = 'Скрыть';
+      beep();
+    }
+  }
+  function startRest(sec, label, sub){
+    clearInterval(timer);
+    total = sec * 1000; endAt = Date.now() + total;
+    rest.classList.remove('done');
+    restLabel.textContent = label;
+    restSub.textContent = sub;
+    skip.textContent = 'Пропустить';
+    rest.hidden = false;
+    tick();
+    timer = setInterval(tick, 250);
+  }
+  function stopRest(){ clearInterval(timer); timer = null; rest.hidden = true; rest.classList.remove('done'); }
+  skip.addEventListener('click', stopRest);
+
+  var lock = null, used = false;
+  function wake(){
+    try {
+      if (navigator.wakeLock && !lock) {
+        navigator.wakeLock.request('screen').then(function(l){
+          lock = l; l.addEventListener('release', function(){ lock = null; });
+        }).catch(function(){});
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && used) wake();
+  });
+
+  list.addEventListener('click', function(ev){
+    var b = ev.target.closest('.set');
+    if (!b) return;
+    used = true; wake();
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    var k = b.getAttribute('data-ex') + '-' + b.getAttribute('data-i');
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    if (on) state.done[k] = 1; else delete state.done[k];
+    save();
+    refresh();
+    if (on) {
+      var id = b.getAttribute('data-ex'), i = +b.getAttribute('data-i');
+      var seq = SEQ[day], p = -1;
+      for (var q = 0; q < seq.length; q++) { if (seq[q].id === id && seq[q].i === i) { p = q; break; } }
+      var nx = seq[p + 1];
+      if (p < 0 || !nx) { stopRest(); return; }
+      var ne = EX[nx.id];
+      startRest(EX[id].rest, 'Дальше: ' + ne.name,
+        'подход ' + (nx.i + 1) + ' из ' + ne.sets + ' · ' + (ne.w ? ne.w + ' кг' + (ne.note ? ' на гантель' : '') : ne.wText));
+    }
+  });
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      var d = t.getAttribute('data-day');
+      try { location.hash = d; } catch (e) {}
+      setDay(d);
+    });
+  });
+  window.addEventListener('hashchange', function(){ setDay(location.hash === '#b' ? 'b' : 'a'); });
+
+  document.getElementById('reset').addEventListener('click', function(){
+    state.done = {}; save(); stopRest(); render();
+  });
+
+  setDay(location.hash === '#b' ? 'b' : 'a', true);
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+</body></html>

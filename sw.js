@@ -1,6 +1,6 @@
 // Cache-first service worker: after one online visit the app works offline.
 // Bump VERSION when index.html changes so phones pick up the new copy.
-var VERSION = 'fullbody-v1';
+var VERSION = 'fullbody-v3';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function(e){

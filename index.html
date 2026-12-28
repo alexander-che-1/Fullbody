@@ -15,6 +15,7 @@
 :root{
   --bg:#E8ECEF; --surface:#F6F8F9; --ink:#12202B; --muted:#546677; --line:#C5CED6;
   --a:#1D4FD7; --a-soft:#DCE5FB; --b:#B93C09; --b-soft:#F5DDD0; --on-accent:#FFFFFF;
+  --c:#0B6B63; --c-soft:#D3EDE9; --m:#6A3FB8; --m-soft:#E6DDF6;
   --f-display:"Arial Narrow","Helvetica Neue",system-ui,-apple-system,sans-serif;
   --f-body:system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:ui-monospace,Menlo,monospace;
@@ -23,6 +24,7 @@
   :root:not([data-theme="light"]){
     --bg:#0E161E; --surface:#16212B; --ink:#E6ECF0; --muted:#92A3B2; --line:#2A3946;
     --a:#7BA6FF; --a-soft:#1B2B4D; --b:#FF9C66; --b-soft:#46281A; --on-accent:#0B1118; color-scheme:dark;
+    --c:#5ED0C3; --c-soft:#12332F; --m:#B79BFF; --m-soft:#2C2147;
   }
 }
 *{box-sizing:border-box}
@@ -42,24 +44,29 @@ button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; tou
   --accent:var(--a); --accent-soft:var(--a-soft);
 }
 .app[data-day="b"]{--accent:var(--b); --accent-soft:var(--b-soft)}
+.app[data-day="c"]{--accent:var(--c); --accent-soft:var(--c-soft)}
+.app[data-day="m"]{--accent:var(--m); --accent-soft:var(--m-soft)}
 
 .top{position:sticky; top:0; z-index:5; background:var(--bg); padding-block:12px 10px}
 .top-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px}
 h1{margin:0; font:700 22px/1 var(--f-display); letter-spacing:.08em; text-transform:uppercase}
 .count{font:500 13px var(--f-mono); color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
 .count b{color:var(--ink); font-weight:600}
-.tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
 .tab{
-  display:flex; align-items:baseline; gap:10px; min-height:50px; padding:6px 14px;
+  display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:54px; padding:6px 8px;
   background:var(--surface); border:1.5px solid var(--line); border-radius:6px; text-align:left; cursor:pointer;
 }
 .tab .l{font:700 26px/1 var(--f-display)}
-.tab small{font-size:12px; color:var(--muted); line-height:1.2}
-#tab-a .l{color:var(--a)} #tab-b .l{color:var(--b)}
+.tab small{font-size:11px; color:var(--muted); line-height:1.2}
+.tab[aria-selected="true"] .l, #tab-a[aria-selected="true"] .l, #tab-b[aria-selected="true"] .l, #tab-c[aria-selected="true"] .l, #tab-m[aria-selected="true"] .l{color:var(--on-accent)}
+#tab-a .l{color:var(--a)} #tab-b .l{color:var(--b)} #tab-c .l{color:var(--c)} #tab-m .l{color:var(--m)}
 .tab[aria-selected="true"]{color:var(--on-accent)}
 .tab[aria-selected="true"] small, .tab[aria-selected="true"] .l{color:var(--on-accent)}
 #tab-a[aria-selected="true"]{background:var(--a); border-color:var(--a)}
 #tab-b[aria-selected="true"]{background:var(--b); border-color:var(--b)}
+#tab-c[aria-selected="true"]{background:var(--c); border-color:var(--c)}
+#tab-m[aria-selected="true"]{background:var(--m); border-color:var(--m)}
 
 .daymeta{margin:4px 0 12px; font-size:13px; color:var(--muted)}
 
@@ -146,13 +153,15 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
     <div class="tabs" role="tablist" aria-label="День тренировки">
       <button class="tab" id="tab-a" role="tab" data-day="a" aria-selected="true"><span class="l">A</span><small>присед · жим</small></button>
       <button class="tab" id="tab-b" role="tab" data-day="b" aria-selected="false"><span class="l">B</span><small>тяга · жим</small></button>
+      <button class="tab" id="tab-c" role="tab" data-day="c" aria-selected="false"><span class="l">C</span><small>ski · strength</small></button>
+      <button class="tab" id="tab-m" role="tab" data-day="m" aria-selected="false"><span class="l">M</span><small>mobility</small></button>
     </div>
   </header>
 
   <p class="daymeta" id="daymeta"></p>
   <main class="list" id="list"></main>
 
-  <section class="rules">
+  <section class="rules" id="rulesAB">
     <h3>Как прогрессировать</h3>
     <ul>
       <li>Держите вес, пока не выполните верхнюю границу повторений во всех подходах. Потом +2,5 кг в жимах и тягах, +5 кг в приседе и румынской тяге.</li>
@@ -163,6 +172,26 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
       <li>Вес гантелей указан на одну гантель.</li>
     </ul>
     <p class="fine">Блины посчитаны для грифа 20 кг. Если гриф другой, пересчитайте.</p>
+  </section>
+
+  <section class="rules" id="rulesSki" hidden>
+    <h3>Ski prep · Bannoye, 7 March</h3>
+    <ul>
+      <li>The key point: getting low takes a deep hip and ankle bend on the inside leg, plus strength at that depth. Stretching alone won't get you there. About 10 weeks is enough for a real improvement.</li>
+      <li><b>M</b>: every morning, 10 minutes. <b>C</b>: strength in the gym, twice a week, about 40 minutes.</li>
+      <li>Weeks 1–3 (28 Dec – 17 Jan): light weight, learn the depth.</li>
+      <li>Weeks 4–7 (18 Jan – 14 Feb): add weight, with a 3 s lowering phase.</li>
+      <li>Weeks 8–9 (15 – 28 Feb): add lateral skater jumps (3×6 per side) and a low ski-stance hold (3×40 s).</li>
+      <li>Week 10 (from 1 Mar): halve the volume and arrive fresh.</li>
+      <li>Leave 48 hours between C days, and don't put C right before BMX.</li>
+      <li>Stretching should feel like tension. Stop if you get a pinch in the front of the hip or any knee pain.</li>
+      <li>On snow, the low position comes from speed and edge angle. Don't just squat or drop your hip inside; build the angle gradually on an easy, groomed slope.</li>
+      <li>Knee-to-wall test: heel down, measure the distance from your big toe to the wall when your knee just touches it. Under about 10 cm suggests your ankles need extra work, though a stiff ski boot limits ankle bend anyway, so hips are the bigger priority.</li>
+      <li>The starting weights in C are estimates: adjust them by feel. Depth matters more than load.</li>
+    </ul>
+  </section>
+
+  <section class="rules" id="rulesReset">
     <button class="reset" id="reset" type="button">Сбросить все отметки</button>
   </section>
 
@@ -192,7 +221,7 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
            plates:'25 + 5 + 1,25', warm:'2–3 подхода с нарастающим весом'},
           {id:'a2b', idx:'2б', name:'Тяга блока горизонтальная одной рукой', sets:3, scheme:'3 × 10–12 на руку', w:'19', rest:120, restText:'отдых 2 мин'}
         ]},
-        {ex:{id:'a3', idx:'3', name:'Жим гантелей сидя или стоя', sets:2, scheme:'2 × 8–10', w:'16', rest:90, restText:'отдых 90 сек',
+        {ex:{id:'a3', idx:'3', name:'Жим гантелей сидя или стоя', sets:2, scheme:'2 × 8–10', w:'16', dumb:true, rest:90, restText:'отдых 90 сек',
              note:'вес одной гантели'}},
         {ex:{id:'a4', idx:'4', name:'Тяга верхнего блока обратным хватом', sets:3, scheme:'3 × 8–10', w:'60', rest:90, restText:'отдых 90 сек'}},
         {ex:{id:'a5', idx:'5', name:'Гиперэкстензия', sets:3, scheme:'3 × 12–15', wText:'вес тела', rest:90, restText:'отдых 90 сек'}},
@@ -214,12 +243,50 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
           {id:'b3b', idx:'3б', name:'Тяга верхнего блока обратным хватом', sets:3, scheme:'3 × 8', w:'60', rest:120, restText:'отдых 2 мин'}
         ]},
         {ex:{id:'b4', idx:'4', name:'Тяга блока горизонтальная одной рукой', sets:3, scheme:'3 × 8 на руку', w:'21', rest:90, restText:'отдых 90 сек'}},
-        {ex:{id:'b5', idx:'5', name:'Жим гантелей сидя или стоя', sets:2, scheme:'2 × 8–10', w:'14', rest:90, restText:'отдых 90 сек',
+        {ex:{id:'b5', idx:'5', name:'Жим гантелей сидя или стоя', sets:2, scheme:'2 × 8–10', w:'14', dumb:true, rest:90, restText:'отдых 90 сек',
              note:'вес одной гантели'}},
         {ex:{id:'b6', idx:'6', name:'Боковая планка', sets:2, scheme:'2 × 30–45 сек на сторону', wText:'вес тела', rest:60, restText:'отдых 60 сек'}}
       ]
+    },
+    c: {
+      meta: '6 exercises · 18 sets · ≈ 40 min · twice a week',
+      items: [
+        {ex:{id:'c1', idx:'1', name:'Bulgarian split squat, deep', sets:3, scheme:'3 × 8 per leg', w:'10', dumb:true, rest:90, restText:'90 s rest',
+             note:'weight per dumbbell; a starting weight, adjust by feel. Single-leg strength: depth matters more than load'}},
+        {ex:{id:'c2', idx:'2', name:'Lateral (Cossack) squat', sets:3, scheme:'3 × 6 per side', wText:'bodyweight', rest:60, restText:'60 s rest',
+             note:'closest to the carving shape; hold a rack if needed'}},
+        {ex:{id:'c3', idx:'3', name:'Romanian deadlift', sets:3, scheme:'3 × 8', w:'40', rest:90, restText:'90 s rest',
+             plates:'10', note:'lighter than in B: hamstrings and knee protection'}},
+        {ex:{id:'c4', idx:'4', name:'Copenhagen plank, knee supported', sets:3, scheme:'3 × 20 s per side', wText:'bodyweight', rest:45, restText:'45 s rest',
+             note:'groin (adductor) strength'}},
+        {ex:{id:'c5', idx:'5', name:'Lateral step-down', sets:3, scheme:'3 × 8 per leg', wText:'bodyweight', rest:60, restText:'60 s rest',
+             note:'knee control'}},
+        {ex:{id:'c6', idx:'6', name:'Pallof press (cable)', sets:3, scheme:'3 × 10 per side', w:'10', rest:45, restText:'45 s rest',
+             note:'stable upper body; the cable weight is a starting value, adjust it'}}
+      ]
+    },
+    m: {
+      meta: '5 exercises · 10 sets · ≈ 10 min · every morning',
+      items: [
+        {ex:{id:'m1', idx:'1', name:'Knee-to-wall ankle rocks', sets:2, scheme:'2 × 10 per side', wText:'bodyweight', rest:15, restText:'15 s pause',
+             note:'heel down'}},
+        {ex:{id:'m2', idx:'2', name:'90/90 hip switches', sets:2, scheme:'2 × 8 per side', wText:'bodyweight', rest:15, restText:'15 s pause',
+             note:'slow'}},
+        {ex:{id:'m3', idx:'3', name:'Half-kneeling hip flexor stretch', sets:2, scheme:'2 × 45 s per side', wText:'bodyweight', rest:15, restText:'15 s pause',
+             note:'glute tight'}},
+        {ex:{id:'m4', idx:'4', name:'Adductor rock-backs', sets:2, scheme:'2 × 10 per side', wText:'bodyweight', rest:15, restText:'15 s pause'}},
+        {ex:{id:'m5', idx:'5', name:'Deep squat hold', sets:2, scheme:'2 × 45 s', wText:'bodyweight', rest:15, restText:'15 s pause',
+             note:'hold a door frame if needed'}}
+      ]
     }
   };
+
+  var UI = {
+    ru: {kg:'кг', sets:'подходов', perSide:'На сторону', note:'Примечание', warm:'Разминка', set:'Подход', of:'из', next:'Дальше: ', setLc:'подход', dumb:' на гантель', over:'Отдых закончен · ', skip:'Пропустить', hide:'Скрыть', reset:'Сбросить все отметки'},
+    en: {kg:'kg', sets:'sets', perSide:'Per side', note:'Note', warm:'Warm-up', set:'Set', of:'of', next:'Next: ', setLc:'set', dumb:' per dumbbell', over:'Rest over · ', skip:'Skip', hide:'Hide', reset:'Reset all ticks'}
+  };
+  var lang = 'ru';
+  function T(k){ return UI[lang][k]; }
 
   var EX = {};
   Object.keys(DAYS).forEach(function(d){
@@ -257,21 +324,23 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
   var daymeta = document.getElementById('daymeta');
   var tabs = document.querySelectorAll('.tab');
   var day = null;
+  var rulesAB = document.getElementById('rulesAB'), rulesSki = document.getElementById('rulesSki');
+  function dayFromHash(){ var h = location.hash.slice(1); return DAYS[h] ? h : 'a'; }
 
   function exHTML(e){
     var sets = '';
     for (var i = 0; i < e.sets; i++) {
       var on = !!state.done[e.id + '-' + i];
       sets += '<button class="set" type="button" data-ex="' + e.id + '" data-i="' + i + '" aria-pressed="' + on +
-              '" aria-label="Подход ' + (i + 1) + ' из ' + e.sets + ', ' + e.name + '">' + (i + 1) + '</button>';
+              '" aria-label="' + T('set') + ' ' + (i + 1) + ' ' + T('of') + ' ' + e.sets + ', ' + e.name + '">' + (i + 1) + '</button>';
     }
     var load = e.w
-      ? '<span class="num">' + e.w + '</span><span class="unit">кг</span>'
+      ? '<span class="num">' + e.w + '</span><span class="unit">' + T('kg') + '</span>'
       : '<span class="num txt">' + e.wText + '</span>';
     var notes = '';
-    if (e.plates) notes += '<span><b>На сторону</b>' + e.plates + ' кг</span>';
-    if (e.note) notes += '<span><b>Примечание</b>' + e.note + '</span>';
-    if (e.warm) notes += '<span><b>Разминка</b>' + e.warm + '</span>';
+    if (e.plates) notes += '<span><b>' + T('perSide') + '</b>' + e.plates + ' ' + T('kg') + '</span>';
+    if (e.note) notes += '<span><b>' + T('note') + '</b>' + e.note + '</span>';
+    if (e.warm) notes += '<span><b>' + T('warm') + '</b>' + e.warm + '</span>';
     return '<section class="ex" data-id="' + e.id + '">' +
       '<div class="ex-head"><span class="idx">' + e.idx + '</span>' +
       '<div><h2>' + e.name + '</h2>' +
@@ -304,7 +373,7 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
       done += n;
       sec.classList.toggle('done', n === all.length);
     });
-    count.innerHTML = 'подходов <b>' + done + '</b> / ' + total;
+    count.innerHTML = T('sets') + ' <b>' + done + '</b> / ' + total;
     return {done: done, total: total};
   }
 
@@ -313,6 +382,10 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
     day = d;
     app.setAttribute('data-day', d);
     tabs.forEach(function(t){ t.setAttribute('aria-selected', String(t.getAttribute('data-day') === d)); });
+    var ski = (d === 'c' || d === 'm');
+    lang = ski ? 'en' : 'ru';
+    document.getElementById('reset').textContent = T('reset');
+    rulesAB.hidden = ski; rulesSki.hidden = !ski;
     stopRest();
     render();
   }
@@ -344,8 +417,8 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
     if (left === 0) {
       clearInterval(timer); timer = null;
       rest.classList.add('done');
-      restSub.textContent = 'Отдых закончен · ' + restSub.textContent;
-      skip.textContent = 'Скрыть';
+      restSub.textContent = T('over') + restSub.textContent;
+      skip.textContent = T('hide');
       beep();
     }
   }
@@ -355,7 +428,7 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
     rest.classList.remove('done');
     restLabel.textContent = label;
     restSub.textContent = sub;
-    skip.textContent = 'Пропустить';
+    skip.textContent = T('skip');
     rest.hidden = false;
     tick();
     timer = setInterval(tick, 250);
@@ -395,8 +468,8 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
       var nx = seq[p + 1];
       if (p < 0 || !nx) { stopRest(); return; }
       var ne = EX[nx.id];
-      startRest(EX[id].rest, 'Дальше: ' + ne.name,
-        'подход ' + (nx.i + 1) + ' из ' + ne.sets + ' · ' + (ne.w ? ne.w + ' кг' + (ne.note ? ' на гантель' : '') : ne.wText));
+      startRest(EX[id].rest, T('next') + ne.name,
+        T('setLc') + ' ' + (nx.i + 1) + ' ' + T('of') + ' ' + ne.sets + ' · ' + (ne.w ? ne.w + ' ' + T('kg') + (ne.dumb ? T('dumb') : '') : ne.wText));
     }
   });
 
@@ -407,13 +480,13 @@ h2{margin:0; font:700 20px/1.15 var(--f-display); text-wrap:balance}
       setDay(d);
     });
   });
-  window.addEventListener('hashchange', function(){ setDay(location.hash === '#b' ? 'b' : 'a'); });
+  window.addEventListener('hashchange', function(){ setDay(dayFromHash()); });
 
   document.getElementById('reset').addEventListener('click', function(){
     state.done = {}; save(); stopRest(); render();
   });
 
-  setDay(location.hash === '#b' ? 'b' : 'a', true);
+  setDay(dayFromHash(), true);
 })();
 </script>
 <script>
